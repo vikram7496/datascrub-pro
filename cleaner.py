@@ -22,11 +22,24 @@ def show_missing_values_ui(df: pd.DataFrame) -> pd.DataFrame:
 
     st.markdown("##### 🔍 Rows with Missing Values")
     rows_with_missing = df[df.isnull().any(axis=1)]
+
+    # Highlight missing cells by replacing NaN with a visible marker for display
+    display_df = rows_with_missing.copy()
+    missing_mask = display_df.isnull()
+    display_df = display_df.fillna("⚠️ MISSING")
+
+    # Use column_config to show it cleanly
     st.dataframe(
-        rows_with_missing.style.map(lambda v: "background-color: #ffcccc" if pd.isnull(v) else ""),
+        display_df,
         use_container_width=True,
         height=min(400, 40 + len(rows_with_missing) * 35),
     )
+
+    # Show which columns have missing values in these rows
+    missing_cols_summary = missing_mask.sum()
+    missing_cols_summary = missing_cols_summary[missing_cols_summary > 0]
+    if not missing_cols_summary.empty:
+        st.caption("⚠️ Columns with missing values: " + ", ".join([f"`{col}` ({count})" for col, count in missing_cols_summary.items()]))
 
     st.markdown(f"**{len(rows_with_missing)}** rows and **{len(missing)}** columns have missing values.")
 
