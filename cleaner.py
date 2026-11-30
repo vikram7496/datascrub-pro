@@ -23,7 +23,7 @@ def show_missing_values_ui(df: pd.DataFrame) -> pd.DataFrame:
     st.markdown("##### 🔍 Rows with Missing Values")
     rows_with_missing = df[df.isnull().any(axis=1)]
     st.dataframe(
-        rows_with_missing.style.applymap(lambda v: "background-color: #ffcccc" if pd.isnull(v) else ""),
+        rows_with_missing.style.map(lambda v: "background-color: #ffcccc" if pd.isnull(v) else ""),
         use_container_width=True,
         height=min(400, 40 + len(rows_with_missing) * 35),
     )
